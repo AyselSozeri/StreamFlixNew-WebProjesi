@@ -1,0 +1,23 @@
+@model List<StreamFlix.Models.Movie>
+
+<h2 class="mb-4">
+    <i class="fa-solid fa-tv me-2"></i> Diziler
+</h2>
+
+<div class="row g-2 card-grid">
+@foreach (var movie in Model)
+{
+    <div class="col-6 col-md-6 col-lg-4">
+        <a asp-controller="Movie" asp-action="Details" asp-route-id="@movie.Id"
+           class="text-decoration-none text-reset d-block">
+            <div class="card h-100 shadow-sm">
+                <img src="@movie.PosterUrl" class="card-img-top" alt="@movie.Title" />
+                <div class="card-body">
+                    <h5 class="card-title text-uppercase">@movie.Title</h5>
+                    <p class="card-text text-muted mb-0">@movie.Description</p>
+                </div>
+            </div>
+        </a>
+    </div>
+}
+</div>

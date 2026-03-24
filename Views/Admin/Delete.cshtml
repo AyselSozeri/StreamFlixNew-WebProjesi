@@ -1,0 +1,14 @@
+
+@model StreamFlix.Models.Movie
+
+<h2>Silmek istediğinize emin misiniz?</h2>
+
+<div class="alert alert-warning">
+    <strong>@Model.Title</strong> adlı film silinecek. Bu işlem geri alınamaz.
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a href="/Admin" class="btn btn-secondary">Vazgeç</a>
+</form>

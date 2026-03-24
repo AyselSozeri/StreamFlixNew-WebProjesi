@@ -1,0 +1,201 @@
+﻿@model List<StreamFlix.Models.Movie>
+@{//ekledim
+    var featured = ViewBag.FeaturedMovie as StreamFlix.Models.Movie;//ekledim
+}
+
+@if (ViewBag.SliderMovies != null && ViewBag.SliderMovies.Count > 0)
+{
+    <div id="movieCarousel" class="carousel slide mb-5" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            @for (int i = 0; i < ViewBag.SliderMovies.Count; i++)
+            {
+                var movie = ViewBag.SliderMovies[i];
+                <div class="carousel-item @(i == 0 ? "active" : "")">
+                    <div class="d-block w-100 featured-banner position-relative text-white"
+                         style="background: url('@movie.PosterUrl') center center / cover no-repeat; height: 600px;">
+                        <div class="container h-100 d-flex flex-column justify-content-end pb-5">
+                            <h1 class="display-4 fw-bold">@movie.Title</h1>
+                            <p class="lead">@movie.Description</p>
+
+                            <div class="d-flex align-items-center gap-3 mt-3">
+                                <a href="/Home/Details/@movie.Id" class="btn btn-light btn-lg fw-bold">► Watch now</a>
+                                <form asp-action="ToggleWatchlist" method="post" class="d-inline">
+                                    <input type="hidden" name="movieId" value="@movie.Id" />
+                                    <button class="btn btn-outline-light btn-lg">+</button>
+                                </form>
+                                <a href="/Home/Details/@movie.Id" class="btn btn-outline-light btn-lg">ℹ️</a>
+                            </div>
+
+                            <div class="mt-3 text-success fw-bold">#@(@i + 1) in Turkey</div>
+                            <div class="text-primary">✔ Included with StreamFlixNew</div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <button class="carousel-control-prev" type="button" data-bs-target="#movieCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Önceki</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#movieCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Sonraki</span>
+        </button>
+    </div>
+}
+
+
+
+@using Microsoft.AspNetCore.Http
+
+@functions {
+    public string GetColorByCategory(string category)
+    {
+        return category switch
+        {
+            "Dram" => "#6c757d",         // Gri
+            "Romantik" => "#ff69b4",     // Pembe
+            "Fantastik" => "#6610f2",    // Mor
+            "Aksiyon" => "#dc3545",      // Kırmızı
+            "Korku" => "#343a40",        // Siyah
+            _ => "#0d6efd"               // Mavi (varsayılan)
+        };
+    }
+}
+
+@{
+    var username = Context.Session.GetString("user");
+    var search = Context.Request.Query["searchTerm"];
+}
+
+@if (!string.IsNullOrEmpty(username))
+{
+    <div class="alert alert-success shadow-sm p-3 rounded text-center fs-5">
+        🎬 <strong>@username</strong>, hoş geldin! Film dünyasına dalmaya hazır mısın?
+    </div>
+}
+
+<h2 class="mb-4">Popüler Filmler</h2>
+
+<!-- ❤️ Favorilerim Butonu -->
+<a href="/Home/Favorites" class="btn btn-outline-danger mb-4 me-2">❤️ Favorilerim</a>
+
+<!-- 📺 İzlemek İstediklerim Butonu -->
+<a href="/Watchlist/MyWatchlist" class="btn btn-outline-info mb-4">📺 İzlemek İstiyorum</a>
+
+<!-- 🔍 Arama ve Filtre Formu -->
+<form method="get" class="row mb-4">
+    <div class="col-md-4">
+        <input type="text" name="searchTerm" class="form-control" placeholder="Film ara..." value="@search" />
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-primary">Ara</button>
+    </div>
+
+    <div class="col-md-3">
+        <select id="category" name="category" class="form-control" onchange="this.form.submit()">
+            <option value="">Tümü</option>
+            <option value="Dram">Dram</option>
+            <option value="Romantik">Romantik</option>
+            <option value="Fantastik">Fantastik</option>
+            <option value="Aksiyon">Aksiyon</option>
+            <option value="Korku">Korku</option>
+            <option value="Gençlik">Gençlik</option>
+            <option value="Bilim Kurgu">Bilim Kurgu</option>
+            <option value="Belgesel">Belgesel</option>
+            <option value="Gerilim">Gerilim</option>
+            <option value="Komedi">Komedi</option>
+            <option value="Macera">Macera</option>
+            <option value="Suç/Polisiye">Suç/Polisiye</option>
+            <option value="Animasyon">Suç/Polisiye</option>
+            
+            
+
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select id="sortBy" name="sortBy" class="form-control" onchange="this.form.submit()">
+            <option value="">Varsayılan</option>
+            <option value="rating">Puan (yüksekten düşüğe)</option>
+        </select>
+    </div>
+</form>
+
+<!-- 💬 Arama terimi varsa bilgi -->
+@if (!string.IsNullOrEmpty(search))
+{
+    <p class="alert alert-info">“<strong>@search</strong>” için arama sonuçları:</p>
+}
+
+<!-- 😢 Film bulunamadıysa uyarı -->
+@if (Model.Count == 0)
+{
+    <div class="alert alert-warning text-center fs-5">
+        😢 Üzgünüz, aradığınız kriterlere uygun film bulunamadı.
+    </div>
+}
+else
+{
+    <!-- 🎥 Film Kartları -->
+    <div class="row">
+        @foreach (var movie in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card shadow" style="border-left: 6px solid @GetColorByCategory(movie.Category);">
+                    <img src="@movie.PosterUrl" class="card-img-top" alt="@movie.Title" style="max-height: 300px; object-fit: contain;">
+                    <div class="card-body">
+                        <h5 class="card-title">@movie.Title</h5>
+                        <p class="card-text">@movie.Description</p>
+                        <p><strong>Kategori:</strong> @movie.Category</p>
+
+                        @if (movie.RatingCount > 0)
+                        {
+                            <p>⭐ <strong>@movie.Rating.ToString("0.0")</strong> (@movie.RatingCount oy)</p>
+                        }
+
+                        @if (movie.IsFavorite)
+                        {
+                            <span class="badge bg-danger mb-2">❤️ Favori</span>
+                        }
+
+                        <a href="@Url.Action("Details", "Home", new { id = movie.Id })" class="btn btn-primary me-2">İzle</a>
+
+                        <!-- ➕ İzlemek İstiyorum Butonu -->
+                        <form method="post" asp-action="ToggleWatchlist" asp-controller="Home" style="display:inline;">
+                            <input type="hidden" name="movieId" value="@movie.Id" />
+                            <button type="submit" class="btn btn-outline-info">
+                                @(ViewBag.WatchlistIds != null && ViewBag.WatchlistIds.Contains(movie.Id) ? "✔" : "➕")
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <style>
+  /* carousel-item yüksekliği içerik kadar olsun */
+  #movieCarousel .carousel-item { height: auto; }
+
+  /* Banner yüksekliği ekrana göre */
+  #movieCarousel .featured-banner {
+    height: 60vh;         /* ekranın %60’ı */
+    min-height: 420px;    /* çok küçük ekranlarda taşmasın */
+    max-height: 700px;    /* dev gibi olmasın */
+  }
+
+  .carousel-item h1, .carousel-item p {
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.7);
+  }
+
+  .carousel-control-prev-icon,
+  .carousel-control-next-icon {
+    background-color: rgba(0, 0, 0, 0.6);
+    border-radius: 50%;
+  }
+</style>
+
+
+
+}

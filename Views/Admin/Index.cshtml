@@ -1,0 +1,45 @@
+@model List<StreamFlix.Models.Movie>
+
+<h2 class="mb-4">🎬 Film Listesi (Admin Panel)</h2>
+
+<a href="/Admin/Create" class="btn btn-success mb-3">➕ Yeni Film Ekle</a>
+
+<table class="table table-bordered table-striped align-middle text-center">
+    <thead class="table-dark">
+        <tr>
+            <th>Poster</th>
+            <th>Başlık</th>
+            <th>Kategori</th>
+            <th>Puan</th>
+            <th>İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var movie in Model)
+        {
+            <tr>
+                <td>
+                    <img src="@movie.PosterUrl" alt="@movie.Title" width="80" style="border-radius: 6px;" />
+                </td>
+                <td>@movie.Title</td>
+                <td>@movie.Category</td>
+                <td>
+                    @movie.Rating.ToString("0.0") ⭐ <br />
+                    <small class="text-muted">(@movie.RatingCount) oy</small>
+                </td>
+                <td>
+                    <a href="/Admin/Edit/@movie.Id" class="btn btn-sm btn-warning me-1">✏️ Düzenle</a>
+                    <a href="/Admin/Delete/@movie.Id" class="btn btn-sm btn-danger">🗑️ Sil</a>
+                    @if (!string.IsNullOrEmpty(movie.TrailerUrl))
+                    {
+                        <a href="@movie.TrailerUrl" target="_blank" class="btn btn-sm btn-info mt-1">🎬 Fragman</a>
+                    }
+                    @if (!string.IsNullOrEmpty(movie.VideoUrl))
+                    {
+                        <a href="@movie.VideoUrl" target="_blank" class="btn btn-sm btn-secondary mt-1">▶️ İzle</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

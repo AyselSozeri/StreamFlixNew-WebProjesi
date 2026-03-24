@@ -1,0 +1,11 @@
+
+@model IEnumerable<StreamFlix.Models.UserFavorite>
+
+<h2>Benim Favorilerim</h2>
+
+<ul>
+    @foreach (var fav in Model)
+    {
+        <li>@fav.Movie.Title</li>
+    }
+</ul>

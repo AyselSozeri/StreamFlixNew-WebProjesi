@@ -1,0 +1,138 @@
+@model StreamFlix.Models.Movie
+
+@if (ViewBag.Message != null)
+{
+    <div class="alert alert-success">@ViewBag.Message</div>
+}
+
+<h2>@Model.Title</h2>
+
+<img src="@Model.PosterUrl" alt="@Model.Title" class="img-fluid mb-3" style="max-height: 400px;" />
+
+<p><strong>Açıklama:</strong> @Model.Description</p>
+<p><strong>Kategori:</strong> @Model.Category</p>
+
+<!-- 🎬 Fragman Videosu -->
+@if (!string.IsNullOrEmpty(Model.TrailerUrl))
+{
+    <h4 class="mt-4">Fragman</h4>
+    <div class="ratio ratio-16x9 mb-4">
+        <iframe src="@Model.TrailerUrl" title="Fragman" allowfullscreen></iframe>
+    </div>
+}
+
+<!-- 🎥 Tam Film (YouTube Linki) -->
+@if (!string.IsNullOrEmpty(Model.VideoUrl))
+{
+    <h4>Filmi İzle</h4>
+    <a href="@Model.VideoUrl" target="_blank" class="btn btn-danger mb-4">
+        YouTube'da İzle 🔗
+    </a>
+}
+
+<!-- ⭐ Interaktif Yıldızlı Puanlama -->
+<h4 class="mt-4">Puan Ver</h4>
+<form asp-action="RateMovie" asp-controller="Home" method="post" id="ratingForm">
+    <input type="hidden" name="movieId" value="@Model.Id" />
+    <input type="hidden" id="scoreInput" name="score" />
+    <div id="starRating" style="font-size: 2rem; cursor: pointer; color: #ccc;">
+        @for (int i = 1; i <= 5; i++)
+        {
+
+            <span class="star" data-value="@i">&#9733;</span>
+                
+        }
+
+    </div>
+    <button type="submit" class="btn btn-warning mt-2">Puanı Gönder</button>
+    
+</form>
+
+
+@if (Model.RatingCount > 0)
+{
+    <p>Ortalama Puan: <strong>@Model.Rating.ToString("0.0")</strong> (@Model.RatingCount oy)</p>
+}
+
+<!-- ❤️ Favoriye Ekle / Kaldır -->
+<form asp-action="ToggleFavorite" asp-controller="Home" method="post">
+    <input type="hidden" name="movieId" value="@Model.Id" />
+    <button type="submit" class="btn btn-sm @(Model.IsFavorite ? "btn-danger" : "btn-outline-danger")">
+        @(Model.IsFavorite ? "Favorilerden Kaldır" : "Favorilere Ekle ❤️")
+    </button>
+</form>
+
+<hr />
+
+<!-- 💬 Yorumları Listele -->
+<h4 class="mt-4">Yorumlar</h4>
+@if (ViewBag.Comments != null)
+{
+    foreach (var comment in ViewBag.Comments as List<StreamFlix.Models.Comment>)
+    {
+        <div class="mb-2 border-bottom pb-2">
+            <strong>@comment.Username</strong> (@comment.Date.ToString("dd.MM.yyyy HH:mm"))<br />
+            <p>@comment.Text</p>
+        </div>
+    }
+}
+else
+{
+    <p>Henüz yorum yapılmamış.</p>
+}
+
+<!-- 💬 Gerçek Yorum Formu -->
+<h4 class="mt-4">Yorum Yap</h4>
+<form method="post" asp-action="AddComment" asp-controller="Home">
+    <input type="hidden" name="movieId" value="@Model.Id" />
+
+    <div class="mb-3">
+        <label for="username" class="form-label">Adınız</label>
+        <input type="text" class="form-control" id="username" name="username" required />
+    </div>
+
+    <div class="mb-3">
+        <label for="commentText" class="form-label">Yorumunuz</label>
+        <textarea class="form-control" id="commentText" name="text" rows="3" required></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Gönder</button>
+</form>
+
+<a href="/" class="btn btn-outline-primary mt-3">← Geri Dön</a>
+@section Scripts {
+    <script>
+        const stars = document.querySelectorAll(".star");
+        const scoreInput = document.getElementById("scoreInput");
+        let selected = 0;
+
+        stars.forEach(star => {
+            star.addEventListener("mouseover", () => {
+                const val = parseInt(star.dataset.value);
+                highlightStars(val);
+            });
+
+            star.addEventListener("mouseout", () => {
+                highlightStars(selected);
+            });
+
+            star.addEventListener("click", () => {
+                selected = parseInt(star.dataset.value);
+                scoreInput.value = selected;
+                highlightStars(selected);
+            });
+        });
+
+        function highlightStars(count) {
+            stars.forEach(star => {
+                const val = parseInt(star.dataset.value);
+                star.style.color = val <= count ? "#ffc107" : "#ccc";
+            });
+        }
+    </script>
+
+
+
+
+}
+
