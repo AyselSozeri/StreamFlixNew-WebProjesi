@@ -1,0 +1,130 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+/* 🌙 DARK MODE STİLLERİ */
+.dark-mode {
+  background-color: #121212;
+  color: #f5f5f5;
+}
+
+.dark-mode .navbar,
+.dark-mode .footer {
+  background-color: #1e1e1e !important;
+  color: #f5f5f5 !important;
+}
+
+.dark-mode .card {
+  background-color: #1f1f1f;
+  border-color: #444;
+}
+
+.dark-mode .card-body {
+  color: #ddd;
+}
+
+.dark-mode .btn-primary {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+}
+
+.dark-mode .form-control,
+.dark-mode select {
+  background-color: #2a2a2a;
+  color: #f5f5f5;
+  border-color: #555;
+}
+
+.dark-mode a {
+  color: #66b2ff;
+}
+
+.dark-mode a:hover {
+  color: #99ccff;
+}
+
+/* ⭐ YILDIZ PUANLAMA SİSTEMİ STİLİ */
+.star-rating i {
+  font-size: 24px;
+  cursor: pointer;
+  margin: 0 4px;
+  transition: color 0.2s ease-in-out;
+}
+
+.star-rating i.fas.text-warning {
+  color: #ffc107 !important; /* Dolu yıldız */
+}
+
+.star-rating i.far.text-muted {
+  color: #ccc !important;     /* Boş yıldız */
+}
+
+/* 🎬 FİLM KARTLARI EŞİT YÜKSEKLİK STİLİ */
+.card-grid .col {
+  display: flex;
+}
+
+.card-grid .card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;         /* kolonun tüm genişliğini kapla */
+  margin: auto;        /* ortala */
+  border-radius: .75rem;
+}
+
+.card-grid .card-img-top {
+  height: 340px;       /* sabit yükseklik */
+  width: 100%;         /* genişlik eşit */
+  object-fit: cover;   /* Netflix tarzı kırpma */
+  object-position: center;
+}
+
+
+.card-grid .card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.card-grid .card-title {
+  margin-bottom: .5rem;
+}
+
+.card-grid .card-text {
+  margin-top: auto;
+}
